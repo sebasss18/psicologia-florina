@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Hero from "@/components/home/Hero";
-import Reveal from "@/components/shared/Reveal";
+import Reveal from "@/components/ui/Reveal";
 import {
   Branch,
   Dots,
@@ -10,13 +10,13 @@ import {
   Rings,
   SoftArch,
   Wave,
-} from "@/components/shared/Decor";
+} from "@/components/ui/Decor";
 import Chips from "@/components/home/Chips";
 import FocusList from "@/components/home/FocusList";
 import FocusPanels from "@/components/home/FocusPanels";
 import Steps from "@/components/home/Steps";
 import ScrollWords from "@/components/home/ScrollWords";
-import SmoothScroll from "@/components/shared/SmoothScroll";
+import SmoothScroll from "@/components/ui/SmoothScroll";
 
 const credenciales = [
   "Psicóloga clínica",

@@ -1,28 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "framer-motion";
+import { motion, useMotionValue } from "framer-motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const interactive =
   "a, button, [role='button'], input, textarea, select, label, [data-cursor]";
+const textual = "input, textarea, [contenteditable='true']";
 
 export default function CustomCursor() {
-  const reduce = useReducedMotion();
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hovering, setHovering] = useState(false);
+  const [typing, setTyping] = useState(false);
   const [pressed, setPressed] = useState(false);
 
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const sx = useSpring(x, { stiffness: 260, damping: 26, mass: 0.5 });
-  const sy = useSpring(y, { stiffness: 260, damping: 26, mass: 0.5 });
 
   useEffect(() => {
     const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -42,6 +36,7 @@ export default function CustomCursor() {
       setVisible(true);
       const target = e.target as Element | null;
       setHovering(!!target?.closest(interactive));
+      setTyping(!!target?.closest(textual));
     };
     const down = () => setPressed(true);
     const up = () => setPressed(false);
@@ -65,24 +60,13 @@ export default function CustomCursor() {
 
   if (!enabled) return null;
 
+  const grow = hovering && !typing;
+  const scale = pressed ? 0.75 : grow ? 1.8 : 1;
+  const opacity = visible ? (grow ? 0.6 : 1) : 0;
+
   return (
     <>
       <style>{`html, html * { cursor: none !important; }`}</style>
-
-      <motion.div
-        aria-hidden
-        style={{ x: reduce ? x : sx, y: reduce ? y : sy }}
-        className="pointer-events-none fixed left-0 top-0 z-[9999]"
-      >
-        <motion.div
-          animate={{
-            opacity: visible ? 1 : 0,
-            scale: pressed ? 0.8 : hovering ? 0.6 : 1,
-          }}
-          transition={{ duration: 0.45, ease }}
-          className="-ml-4 -mt-4 h-8 w-8 rounded-full border border-accent/60"
-        />
-      </motion.div>
 
       <motion.div
         aria-hidden
@@ -91,11 +75,12 @@ export default function CustomCursor() {
       >
         <motion.div
           animate={{
-            opacity: visible ? 1 : 0,
-            scale: hovering ? 0 : pressed ? 0.6 : 1,
+            opacity,
+            scaleX: typing ? 0.3 : scale,
+            scaleY: typing ? 2.2 : scale,
           }}
-          transition={{ duration: 0.3, ease }}
-          className="-ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-accent"
+          transition={{ duration: 0.25, ease }}
+          className="-ml-1.5 -mt-1.5 h-3 w-3 rounded-full bg-accent"
         />
       </motion.div>
     </>
